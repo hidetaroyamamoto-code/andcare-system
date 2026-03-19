@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>【プレビュー】あんどけあ 介護人材育成システム</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb; --primary-hover: #1d4ed8; --primary-light: #eff6ff;
+      --bg-color: #f8fafc; --text-main: #1e293b; --text-muted: #64748b;
+      --white: #ffffff; --border-color: #e2e8f0; --danger: #ef4444;
+      --success: #22c55e; --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', "Noto Sans JP", sans-serif; background-color: var(--bg-color); color: var(--text-main); }
+    .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 0.375rem; font-size: 0.875rem; font-weight: 500; cursor: pointer; border: none; transition: 0.2s; }
+    .btn-primary { background-color: var(--primary); color: var(--white); }
+    .btn-primary:hover { background-color: var(--primary-hover); }
+    .card { background: var(--white); border-radius: 0.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 1.5rem; margin-bottom: 2rem; }
+    .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1.25rem; color: var(--text-muted); cursor: pointer; border-radius: 0.5rem; margin-bottom: 0.25rem; font-weight: 500; }
+    .nav-item.active, .nav-item:hover { background-color: var(--primary-light); color: var(--primary); }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 1rem; border-bottom: 2px solid var(--border-color); color: var(--text-muted); font-size: 0.875rem; }
+    td { padding: 1rem; border-bottom: 1px solid var(--border-color); font-size: 0.875rem; vertical-align: top; }
+    input, select, textarea { width: 100%; padding: 0.5rem; border-radius: 0.25rem; border: 1px solid var(--border-color); font-family: inherit; }
+    .form-group { margin-bottom: 1.5rem; }
+    .form-label { display: flex; align-items: center; gap: 0.25rem; font-weight: bold; margin-bottom: 0.5rem; color: var(--text-main); font-size: 0.875rem; }
+    
+    @media print {
+      body { background-color: var(--white) !important; font-size: 11pt; }
+      .sidebar, .print-hidden { display: none !important; }
+      .content { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      .card { box-shadow: none !important; border: 1px solid #ddd !important; padding: 1rem !important; margin-bottom: 1rem; break-inside: avoid; }
+      textarea, input, select { border: none !important; background: transparent !important; padding: 0 !important; pointer-events: none; resize: none; overflow: hidden; height: auto; }
+      table { font-size: 10pt; }
+      td, th { padding: 0.5rem !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    // ----- Icons -----
+    const IconHeart = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>;
+    const IconHome = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>;
+    const IconFileText = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>;
+    const IconBookOpen = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>;
+    const IconPrinter = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>;
+
+    function Evaluation() {
+      const [tab, setTab] = useState('sheet');
+      const items = [
+        { id: 1, category: '理念・基本方針', text: '事業所の理念を理解し、業務に反映している' },
+        { id: 2, category: '接遇・マナー', text: '利用者と家族に対し、適切な言葉遣いと態度で接している' },
+        { id: 3, category: '身体介護', text: '安全かつ適切な手順で身体介護を実施できる' }
+      ];
+
+      return (
+        <div>
+          <div className="print-hidden" style={{ display: 'flex', gap: '1rem', borderBottom: '1px solid var(--border-color)', marginBottom: '1.5rem' }}>
+            <button onClick={() => setTab('sheet')} style={{ padding: '0.75rem 1.5rem', fontWeight: tab === 'sheet' ? 'bold' : 'normal', borderBottom: tab === 'sheet' ? '2px solid var(--primary)' : 'none', color: tab === 'sheet' ? 'var(--primary)' : 'var(--text-muted)', background: 'transparent', border: 'none', cursor: 'pointer' }}>能力評価シート入力</button>
+            <button onClick={() => setTab('ojt')} style={{ padding: '0.75rem 1.5rem', fontWeight: tab === 'ojt' ? 'bold' : 'normal', borderBottom: tab === 'ojt' ? '2px solid var(--primary)' : 'none', color: tab === 'ojt' ? 'var(--primary)' : 'var(--text-muted)', background: 'transparent', border: 'none', cursor: 'pointer' }}>OJT・面談記録入力</button>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>{tab === 'sheet' ? '評価シート入力 (訪問介護L1)' : 'OJTコミュニケーション入力'}</h3>
+            <button className="btn print-hidden" style={{ border: '1px solid var(--border-color)', background: 'white' }} onClick={() => window.print()}><IconPrinter /> PDF・印刷出力</button>
+          </div>
+
+          {tab === 'sheet' && (
+            <div className="card">
+              <table>
+                <thead><tr><th style={{width:'15%'}}>大項目</th><th style={{width:'35%'}}>評価項目</th><th style={{width:'12%', textAlign:'center'}}>自己評価</th><th style={{width:'12%', textAlign:'center'}}>上司評価</th><th style={{width:'26%'}}>項目コメント</th></tr></thead>
+                <tbody>
+                  {items.map(item => (
+                    <tr key={item.id}>
+                      <td style={{ fontWeight: '500' }}>{item.category}</td>
+                      <td>{item.text}</td>
+                      <td style={{ textAlign: 'center' }}><select><option>-</option><option>◯</option><option>△</option><option>×</option></select></td>
+                      <td style={{ textAlign: 'center' }}><select style={{ background: '#f8fafc' }}><option>-</option><option selected>◯</option><option>△</option><option>×</option></select></td>
+                      <td><input type="text" placeholder="評価に対するコメント..." style={{ padding:'0.25rem' }}/></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="form-group" style={{ marginTop: '1.5rem' }}>
+                <label className="form-label">全体特記事項（評価者より）</label>
+                <textarea rows="3" placeholder="全体を通しての評価や特記事項を入力..."></textarea>
+              </div>
+              <div className="print-hidden" style={{ display: 'flex', justifyContent: 'center', marginTop: '2rem' }}>
+                <button className="btn btn-primary" onClick={() => alert('保存しました')}>保存する</button>
+              </div>
+            </div>
+          )}
+
+          {tab === 'ojt' && (
+            <div className="card">
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.5rem', marginBottom: '1.5rem' }}>
+                {/* OJT DB requirements check: issues, goals, actions, interview_date, etc. */}
+                <div className="form-group">
+                  <label className="form-label" style={{color: 'var(--primary)'}}>【職員本人】現在の課題</label>
+                  <textarea rows="4" placeholder="現状感じている課題を入力..."></textarea>
+                </div>
+                <div className="form-group">
+                  <label className="form-label" style={{color: 'var(--success)'}}>【職員本人】今後の目標</label>
+                  <textarea rows="4" placeholder="半年先・１年先の目標を入力..."></textarea>
+                </div>
+                <div className="form-group">
+                  <label className="form-label" style={{color: 'var(--primary)'}}>【職員本人】スキルアップ活動計画</label>
+                  <textarea rows="4" placeholder="目標達成のために行う具体的な学習や活動..."></textarea>
+                </div>
+                <div className="form-group">
+                  <label className="form-label" style={{color: 'var(--primary)'}}>【職員本人】面談で確認したいこと</label>
+                  <textarea rows="4" placeholder="上司へ相談したい内容..."></textarea>
+                </div>
+              </div>
+
+              <div style={{ borderTop: '2px dashed var(--border-color)', margin: '2rem 0', paddingTop: '1.5rem' }}></div>
+              <h4 style={{ fontWeight: 'bold', marginBottom:'1.5rem', color:'var(--text-main)', fontSize: '1.1rem' }}>▼ キャリア面談・OJT結果記録</h4>
+              
+              <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '1.5rem' }}>
+                <div style={{ flex: 1 }}>
+                  <label className="form-label">面談実施日</label>
+                  <input type="date" defaultValue="2024-05-15" />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <label className="form-label">面談担当者（上司・評価者）</label>
+                  <input type="text" defaultValue="山崎 管理者" />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">面談メモ・上司コメント（課題・強み・育成方針の整理）</label>
+                <textarea rows="5" placeholder="評価ギャップのすり合わせや、面談での本人の意向に対するフィードバックを入力..."></textarea>
+              </div>
+              <div className="form-group">
+                <label className="form-label">次回までのアクション（上司・本人双方の行動計画）</label>
+                <textarea rows="4" placeholder="次回の面談までに誰が具体的に何をするか（例：来月までにOOの研修を受講する、OJTで△△を指導する等）..."></textarea>
+              </div>
+
+              <div className="print-hidden" style={{ display: 'flex', justifyContent: 'center', marginTop: '2rem' }}>
+                <button className="btn btn-primary" onClick={() => alert('OJT記録を保存・確定しました')}>OJT面談記録を保存・確定する</button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function Training() {
+      const [tab, setTab] = useState('plan');
+      const plans = [
+        { id: 1, title: '感染症対策と緊急対応', purpose: '正しいPPE着脱の復習と緊急時の初期対応方法', method: '動画研修', date: '2024-05', tag: '感染予防', targetLevel: '全職員', status: '完了', priority: '必須' },
+        { id: 2, title: '認知症におけるBPSDの理解と対応', purpose: '不穏時の適切な声掛けと対応力の向上', method: '外部研修', date: '2024-07', tag: '認知症', targetLevel: '訪問介護L2以上', status: '未実施', priority: '必須' }
+      ];
+      return (
+        <div>
+          <div className="print-hidden" style={{ display: 'flex', gap: '1rem', borderBottom: '1px solid var(--border-color)', marginBottom: '1.5rem' }}>
+            <button onClick={() => setTab('plan')} style={{ padding: '0.75rem 1.5rem', fontWeight: tab === 'plan' ? 'bold' : 'normal', borderBottom: tab === 'plan' ? '2px solid var(--primary)' : 'none', color: tab === 'plan' ? 'var(--primary)' : 'var(--text-muted)', background: 'transparent', border: 'none', cursor: 'pointer' }}>個別研修計画 (年度方針)</button>
+            <button onClick={() => setTab('record')} style={{ padding: '0.75rem 1.5rem', fontWeight: tab === 'record' ? 'bold' : 'normal', borderBottom: tab === 'record' ? '2px solid var(--primary)' : 'none', color: tab === 'record' ? 'var(--primary)' : 'var(--text-muted)', background: 'transparent', border: 'none', cursor: 'pointer' }}>受講記録・振り返り入力</button>
+          </div>
+          
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>{tab === 'plan' ? '個別研修計画一覧 (2024年度)' : '受講記録・振り返りシート'}</h3>
+            <button className="btn print-hidden" style={{ border: '1px solid var(--border-color)', background: 'white' }} onClick={() => window.print()}><IconPrinter /> PDF・印刷出力</button>
+          </div>
+
+          {tab === 'plan' && (
+            <div className="card">
+              <table>
+                <thead>
+                  <tr>
+                    <th style={{width: '6%'}}>優先度</th>
+                    <th style={{width: '9%'}}>関連タグ</th>
+                    <th style={{width: '20%'}}>研修名</th>
+                    <th style={{width: '25%'}}>目的</th>
+                    <th style={{width: '10%'}}>実施方法</th>
+                    <th style={{width: '10%'}}>対象</th>
+                    <th style={{width: '10%'}}>予定月</th>
+                    <th style={{width: '10%'}}>状況</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {plans.map(p => (
+                    <tr key={p.id}>
+                      <td><span style={{ fontSize:'0.75rem', fontWeight:'bold', border:`1px solid ${p.priority==='必須'?'var(--danger)':'var(--text-muted)'}`, color:p.priority==='必須'?'var(--danger)':'var(--text-muted)', padding:'0.2rem 0.5rem', borderRadius:'4px' }}>{p.priority}</span></td>
+                      <td><span style={{ fontSize:'0.75rem', background:'var(--primary-light)', padding:'0.2rem 0.5rem', borderRadius:'4px' }}>{p.tag}</span></td>
+                      <td style={{ fontWeight:'500' }}>{p.title}</td>
+                      <td>{p.purpose}</td>
+                      <td>{p.method}</td>
+                      <td>{p.targetLevel}</td>
+                      <td>{p.date}</td>
+                      <td><span style={{ fontSize:'0.875rem', background: p.status==='完了'?'var(--success)':'var(--warning)', color:'white', padding:'0.2rem 0.5rem', borderRadius:'1rem' }}>{p.status}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="print-hidden" style={{ display: 'flex', justifyContent: 'center', marginTop: '2rem' }}>
+                <button className="btn btn-primary" onClick={() => alert('保存しました')}>研修計画を保存する</button>
+              </div>
+            </div>
+          )}
+
+          {tab === 'record' && (
+            <div className="card">
+              <h4 style={{ fontWeight: 'bold', marginBottom:'1.5rem', borderLeft: '4px solid var(--primary)', paddingLeft: '0.5rem' }}>
+                 受講記録：感染症対策マニュアル (2024-05-20 受講)
+              </h4>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1.5rem' }}>
+                
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{color: 'var(--success)'}}>💡 学んだこと</label>
+                    <textarea rows="4" defaultValue="マスクとグローブの正しい外し方と、各過程でのタイミングの良いアルコール消毒の徹底について再確認しました。"></textarea>
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{color: 'var(--success)'}}>🚀 現場で活かせること</label>
+                    <textarea rows="4" defaultValue="訪問先を出る前の手指消毒と、バッグの中に常に予備の感染対策セットを清潔な状態で確保しておくことを実践します。"></textarea>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{color: 'var(--warning)'}}>❓ 疑問点（あれば）</label>
+                    <textarea rows="3"></textarea>
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{color: 'var(--primary)'}}>⏭️ 次回学びたいこと</label>
+                    <textarea rows="3" defaultValue="新型コロナ以外の特殊な感染症（疥癬など）の発生時の具体的な対応フローも知りたいです。"></textarea>
+                  </div>
+                </div>
+
+                <div style={{ borderTop: '2px dashed var(--border-color)', paddingTop: '1.5rem', marginTop: '0.5rem' }}>
+                    <label className="form-label">管理者確認欄</label>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
+                       <textarea rows="3" defaultValue="確認しました。訪問バックの中身のルール化について、次回MTGで共有させてください！" style={{ flex: 1 }}></textarea>
+                    </div>
+                    <div className="print-hidden" style={{ marginTop: '0.5rem', textAlign: 'right' }}>
+                       <button className="btn btn-primary">受講記録の更新・確認状態を保存</button>
+                    </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function App() {
+      const [page, setPage] = useState('evaluation');
+      
+      const navs = [
+        { id: 'dashboard', label: 'ダッシュボード (開発中)', icon: IconHome },
+        { id: 'evaluation', label: '評価・面談', icon: IconFileText },
+        { id: 'training', label: '研修・受講記録', icon: IconBookOpen }
+      ];
+
+      return (
+        <div style={{ display: 'flex', width: '100%', height: '100vh', overflow: 'hidden' }}>
+          <aside className="sidebar print-hidden" style={{ width: '250px', background: 'white', borderRight: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', padding: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '2rem' }}>
+              <div style={{ background: 'var(--primary)', color: 'white', padding: '0.4rem', borderRadius: '0.5rem' }}><IconHeart /></div>
+              <h1 style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>あんどけあ</h1>
+            </div>
+            <nav style={{ flex: 1 }}>
+              {navs.map(n => (
+                <div key={n.id} className={`nav-item ${page === n.id ? 'active' : ''}`} onClick={() => setPage(n.id)}>
+                  <n.icon /> <span>{n.label}</span>
+                </div>
+              ))}
+            </nav>
+          </aside>
+          
+          <main className="content" style={{ flex: 1, overflowY: 'auto' }}>
+            <header className="print-hidden" style={{ padding: '1.5rem', background: 'white', borderBottom: '1px solid var(--border-color)' }}>
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>{navs.find(n => n.id === page)?.label}</h2>
+            </header>
+            <div style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
+              {page === 'evaluation' && <Evaluation />}
+              {page === 'training' && <Training />}
+              {page === 'dashboard' && <p>ホームダッシュボードは省略しています。左のメニューから「評価・面談」「研修」をお選びください。</p>}
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
